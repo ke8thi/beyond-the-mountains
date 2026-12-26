@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>A little story</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&display=swap">
+<style>
+:root{--navy:#080D1C;--black:#05070D;--blue:#111B32;--lav:#77758F;--silver:#D9DFEB;--gold:#D8AF67;--champ:#F3D8A0;--serif:'Cormorant Garamond',Georgia,serif;--hand:Caveat,'Segoe Script',cursive}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--black);color:var(--silver);font:1.15rem/1.6 var(--serif)}
+.layer{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;background-size:cover;background-position:center}
+#night{background-color:var(--navy);background-image:linear-gradient(var(--black),var(--navy) 45%,var(--blue) 75%,#2a2c4a)}
+#day{opacity:0;background-image:linear-gradient(#211b45,#5b3d6e 38%,#c4737a 58%,#f0b873 72%,#ffe2ad);transition:opacity 8s}
+#stars{transition:opacity 7s;animation:in 3s backwards}
+#moon{position:fixed;top:7%;right:11%;width:clamp(56px,10vmin,110px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 36% 34%,#fff,var(--silver) 55%,#aeb5cc);box-shadow:0 0 40px #d9dfeb99,0 0 140px #d9dfeb44;transition:opacity 6s,transform 8s;animation:in 4s 1.2s backwards}
+#sun{position:fixed;left:50%;top:46%;width:22vmin;height:22vmin;margin-left:-11vmin;border-radius:50%;background:#fff3cf;box-shadow:0 0 60px 30px #ffd98acc,0 0 220px 120px #f3a65c66;transform:translateY(60vh);opacity:0;transition:transform 10s ease-out,opacity 4s}
+.cloud{position:fixed;left:0;height:9vh;border-radius:50%;background:radial-gradient(closest-side,#77758f66,transparent);animation:drift linear infinite;transition:background 6s;pointer-events:none}
+g.m path.r{fill:var(--c);stroke:#d9dfeb22;stroke-width:1.5;transition:fill 8s,stroke 8s}
+g.m .snow{fill:#bcc6de;opacity:.55;transition:fill 8s}
+#land{animation:in 4s 2.5s backwards}
+#land g:not(:first-of-type){transition:opacity 3s}
+[data-scene=intro] #land g:not(:first-of-type){opacity:0}
+.fog{position:fixed;left:-20%;width:140%;height:22vh;bottom:8%;background:radial-gradient(closest-side,#9d9bc033,transparent);animation:fog 22s ease-in-out infinite alternate,in 4s 2s backwards;pointer-events:none}
+#grain{opacity:.07;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");background-size:auto;z-index:3}
+.dawn #day{opacity:1}.dawn #stars,.dawn #moon{opacity:0}.dawn #moon{transform:translateY(20vh)}.dawn #sun{transform:none;opacity:1}
+.dawn .cloud{background:radial-gradient(closest-side,#ffd9b3aa,transparent)}.dawn .snow{fill:#ffd495!important}.dawn g.m path.r{stroke:#ffd495aa}
+.scene{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;opacity:0;visibility:hidden;transition:opacity 1.6s,visibility 1.6s;z-index:4}
+.scene.on{opacity:1;visibility:visible}
+h1,h2{font-weight:400;max-width:24ch;text-wrap:balance;text-shadow:0 2px 18px #05070d}
+h1{font-size:clamp(1.6rem,4.6vw,3rem);line-height:1.35;font-style:italic}
+h2{font-size:clamp(1.35rem,3.4vw,2.1rem)}
+.hand{font:500 clamp(1.5rem,3.5vw,2.1rem) var(--hand);color:var(--champ);margin:18px 0 28px}
+.fade{animation:in 2.5s backwards}
+button{font:600 .95rem var(--serif);letter-spacing:.08em;color:var(--champ);background:#080d1ccc;border:1px solid #d8af6788;border-radius:40px;min-height:44px;padding:8px 24px;cursor:pointer;transition:box-shadow .4s,background .4s}
+button:hover,button:focus-visible{box-shadow:0 0 26px #d8af6799;background:#2a2238;outline:2px solid var(--champ);outline-offset:3px}
+.quiet{border:0;background:none;color:var(--silver);font-weight:400;margin-top:14px}
+nav{position:fixed;z-index:5;top:max(10px,env(safe-area-inset-top));left:10px;display:flex;gap:6px;flex-wrap:wrap;max-width:75%}
+nav button{font-size:.8rem;padding:4px 14px}
+#journey{justify-content:flex-start;padding-top:max(17vh,90px)}
+#trail{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke-linecap:round;z-index:-1}
+#glow{stroke:#d8af67;stroke-width:11;opacity:.3;filter:blur(6px);stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 4s}
+.on #glow{stroke-dashoffset:0}
+#dots{stroke:var(--champ);stroke-width:3;stroke-dasharray:1 11}
+.mark{position:absolute;width:52px;height:52px;margin:-26px;min-height:0;padding:0;border:0;background:none}
+.mark::before{content:"";position:absolute;inset:17px;transform:rotate(45deg);background:var(--champ);box-shadow:0 0 14px 5px var(--gold),0 0 40px 12px #d8af6766;animation:pulse 2.4s ease-in-out infinite}
+.mark.seen::before{background:#fff;animation:none}
+#next{position:absolute;bottom:max(24px,env(safe-area-inset-bottom))}
+dialog{margin:auto;width:min(92vw,540px);max-height:88vh;max-height:88dvh;overflow:auto;padding:34px clamp(22px,6vw,46px);text-align:center;color:var(--silver);background:linear-gradient(160deg,#17213c,#090d1a);border:1px solid var(--gold);outline:6px double #d8af6744;outline-offset:-12px;box-shadow:0 0 60px #d8af6766}
+dialog[open]{animation:unfold 1s cubic-bezier(.2,.8,.2,1)}
+dialog.out{animation:fold .6s forwards}
+dialog::backdrop{background:#05070dbb;backdrop-filter:blur(3px)}
+#card p{font-size:1.5rem;font-style:italic;margin:10px 0 24px}
+#letter{background:linear-gradient(160deg,#f1e2bd,#d9bf8b);color:#32230f;text-align:left;outline-color:#7a5a2755}
+#letter p{font:500 1.4rem/1.45 var(--hand);margin-bottom:14px}
+#letter button{display:block;margin:18px auto 0}
+.w{animation:in .8s backwards}
+#env{position:relative;width:min(78vw,380px);aspect-ratio:8/5;margin:70px 0 36px;animation:float 5s ease-in-out infinite;filter:drop-shadow(0 20px 30px #000a) drop-shadow(0 0 30px #d8af6766);perspective:900px}
+#env i{position:absolute;inset:0}
+.back{background:#4a3720}
+.paper{inset:8% 6%!important;background:#ead8ae;transition:transform 1.2s .7s}
+.front{background:linear-gradient(#80633a,#5b4426);clip-path:polygon(0 0,50% 55%,100% 0,100% 100%,0 100%);z-index:2}
+.flap{background:#8c6f43;clip-path:polygon(0 0,100% 0,50% 58%);transform-origin:top;transition:transform .9s,z-index 0s .45s;z-index:3}
+#env .seal{inset:auto;left:calc(50% - 27px);top:calc(58% - 34px);width:54px;height:54px;border-radius:48% 52% 50% 46%;background:radial-gradient(circle at 35% 35%,#ffe9b5,var(--gold) 55%,#8a6428);z-index:4;transition:opacity .5s;box-shadow:0 0 22px #d8af67}
+#env.open .flap{transform:rotateX(180deg);z-index:-1}
+#env.open .paper{transform:translateY(-62%)}
+#env.open .seal{opacity:0}
+.line{opacity:0;transition:opacity 3s,transform 3s;transform:translateY(10px);margin:8px 0;color:#fff;text-shadow:0 1px 14px #241233,0 0 6px #241233}
+#dawn{justify-content:flex-start;padding-top:18vh}
+#dawn.on .line{opacity:1;transform:none;transition-delay:var(--d)}
+#dawn button{margin-top:20px}
+@media(pointer:fine){body,dialog{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Ccircle cx='12' cy='12' r='8' fill='none' stroke='%23F3D8A0'/%3E%3Ccircle cx='12' cy='12' r='3' fill='%23F3D8A0'/%3E%3C/svg%3E") 12 12,auto}}
+@keyframes fold{to{opacity:0;transform:perspective(900px) rotateX(70deg) scale(.8)}}
+@media(max-height:520px){#env{width:240px;margin:44px 0 18px}}
+@keyframes in{from{opacity:0}}
+@keyframes drift{from{transform:translateX(-100%)}to{transform:translateX(100vw)}}
+@keyframes fog{to{transform:translateX(14%)}}
+@keyframes pulse{50%{opacity:.5}}
+@keyframes float{50%{transform:translateY(-12px)}}
+@keyframes unfold{from{opacity:0;transform:perspective(900px) rotateX(-70deg) scale(.8)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01s!important;transition-delay:0s!important}}
+</style>
+</head>
+<body data-scene="intro">
+<div class="layer" id="night"></div><div class="layer" id="day"></div>
+<canvas class="layer" id="stars" aria-hidden="true"></canvas>
+<div id="moon"></div><div id="sun"></div><div id="clouds" aria-hidden="true"></div>
+<svg class="layer" id="land" aria-hidden="true"></svg>
+<div class="fog"></div><div class="layer" id="grain"></div>
+
+<nav aria-label="Story controls">
+  <button id="toLetter" data-t="toLetter"></button>
+  <button id="replay" data-t="replay"></button>
+  <button id="music" aria-pressed="false" data-t="musicOff"></button>
+</nav>
+<main>
+<section class="scene on" id="intro">
+  <h1 class="fade" style="animation-delay:2s" data-t="opening"></h1>
+  <p class="hand fade" style="animation-delay:4s" data-t="subtitle"></p>
+  <button class="fade" style="animation-delay:5s" id="enter" data-t="enter"></button>
+  <button class="quiet" id="skip" data-t="skip"></button>
+</section>
+<section class="scene" id="journey">
+  <svg id="trail" aria-hidden="true"><path id="glow" pathLength="1"/><path id="dots"/></svg>
+  <h2 data-t="journey"></h2>
+  <div id="marks"></div>
+  <button id="next" data-t="next" hidden></button>
+</section>
+<section class="scene" id="envelope">
+  <h2 data-t="envelope"></h2>
+  <div id="env" aria-hidden="true"><i class="back"></i><i class="paper"></i><i class="front"></i><i class="flap"></i><i class="seal"></i></div>
+  <button id="open" data-t="open"></button>
+</section>
+<section class="scene" id="dawn" aria-live="polite">
+  <h2 class="line" style="--d:4s" data-t="end1"></h2>
+  <p class="line hand" style="--d:8s" data-t="end2"></p>
+  <h2 class="line" style="--d:11s" data-t="end3"></h2>
+  <button class="line" style="--d:14s" id="again" data-t="replay"></button>
+</section>
+</main>
+<dialog id="card" aria-label="A message on the trail"><p></p><button data-t="carryOn"></button></dialog>
+<dialog id="letter" aria-label="Your letter"><div></div><button data-t="closeLetter"></button></dialog>
+
+<script>
+'use strict';
+/* ===== EDIT EVERYTHING HERE. {name} becomes the recipient's name. ===== */
+const CONFIG = {
+  name: 'Charan',
+  title: 'Beyond the Mountains',
+  text: {
+    opening: "Somewhere, beyond the mountains, there's a little story waiting to be discovered...",
+    subtitle: 'A journey for {name}',
+    enter: 'ENTER THE UNKNOWN', skip: 'Skip intro',
+    journey: 'Every mountain has a story. Every journey leaves behind a memory.',
+    next: 'Follow the trail to its end', carryOn: 'Keep walking',
+    envelope: "There's something I wanted to leave here for you...",
+    open: 'OPEN YOUR LETTER', closeLetter: 'Close the letter',
+    end1: 'Some journeys stay with us, long after they end.',
+    end2: 'Keep exploring, {name}.',
+    end3: 'May your next adventure be your most beautiful one yet.',
+    toLetter: 'Skip to letter', replay: 'Replay', musicOff: 'Play music', musicOn: 'Pause music', noMusic: 'No music file'
+  },
+  markers: [
+    'Some places have a way of making us pause and simply admire their beauty.',
+    'May you always find new places to explore, new heights to reach, and new reasons to smile.',
+    'Keep chasing the views that make your heart feel alive.'
+  ],
+  letter: [
+    'Hey {name},',
+    "I hope life takes you to all the beautiful places you've dreamt of, especially those mountains you love.",
+    'May you always find new peaks to climb, beautiful views to admire, and little moments that make you feel alive.',
+    'Keep exploring, keep chasing your dreams, and never lose that spark in you.',
+    'Some people and moments make a journey a little more memorable, and I hope this little surprise brings a smile to your face.',
+    'Wishing you happiness, success, and countless beautiful adventures ahead.',
+    'Until our paths cross again.'
+  ],
+  colors: { navy:'#080D1C', black:'#05070D', blue:'#111B32', lav:'#77758F', silver:'#D9DFEB', gold:'#D8AF67', champ:'#F3D8A0' },
+  mountains: { night:['#2b3458','#1b2440','#10172c','#060a15'], dawn:['#9a6a86','#64436a','#3b2a4c','#1c1530'] },
+  counts: { stars: 320, fireflies: 45, clouds: 6 },        // halved on small screens
+  speed: { animation: 1, parallax: 1, cloudSeconds: 90, shootingStarChance: .004 },
+  music: { url: 'music.mp3', volume: .5 },
+  backgrounds: { night: '', dawn: '' }                    // optional image paths or URLs
+};
+
+const $ = s => document.querySelector(s), R = Math.random;
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const small = () => innerWidth < 700;
+const fill = s => s.replaceAll('{name}', CONFIG.name);
+let W, H, timers = [], seen = new Set();
+const later = (fn, ms) => timers.push(setTimeout(fn, reduced ? 50 : ms));
+
+function setup() {
+  document.title = CONFIG.title;
+  for (const [k, v] of Object.entries(CONFIG.colors)) document.documentElement.style.setProperty('--' + k, v);
+  document.querySelectorAll('[data-t]').forEach(e => e.textContent = fill(CONFIG.text[e.dataset.t]));
+  for (const [key, id] of [['night', '#night'], ['dawn', '#day']])
+    if (CONFIG.backgrounds[key]) $(id).style.backgroundImage = `url("${CONFIG.backgrounds[key]}")`;
+  const n = small() ? CONFIG.counts.clouds / 2 : CONFIG.counts.clouds;
+  for (let i = 0; i < n; i++) {
+    const c = document.createElement('div'), t = CONFIG.speed.cloudSeconds * (.7 + R()) / CONFIG.speed.animation;
+    c.className = 'cloud';
+    c.style.cssText = `top:${5 + R() * 40}%;width:${30 + R() * 40}vw;animation-duration:${t}s;animation-delay:${-R() * t}s`;
+    $('#clouds').append(c);
+  }
+}
+
+/* ----- Scenery: seeded so it keeps its shape on resize ----- */
+function seeded(s) { return () => (s = s * 16807 % 2147483647) / 2147483647; }
+function ridge(r, base, amp) {
+  let p = [];
+  const peaks = small() ? 4 : 8, x0 = -60, span = W + 120;
+  for (let i = 0; i <= peaks; i++) p.push([x0 + span * i / peaks, base - (i % 2 ? .55 + r() * .45 : r() * .3) * amp]);
+  for (let d = 0, k = .3; d < 5; d++, k *= .52)
+    p = p.flatMap((a, i) => { const b = p[i + 1]; return b ? [a, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + (r() - .5) * amp * k]] : [a]; });
+  return p;
+}
+const line = p => p.map((q, i) => (i ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join('');
+function pine(x, y, h) {
+  const w = h * .26, side = [[.45,.36],[.18,.34],[.72,.66],[.35,.63],[1,1]];
+  const pt = (s, [a, b]) => `L${x + s * a * w} ${y - h + b * h}`;
+  return `M${x} ${y - h}` + side.map(q => pt(1, q)).join('') + [...side].reverse().map(q => pt(-1, q)).join('') + 'Z';
+}
+function buildLand() {
+  const r = seeded(91), close = p => line(p) + `L${W + 60} ${H + 60}L-60 ${H + 60}Z`;
+  let svg = '';
+  [[.68,.3],[.78,.22],[.88,.16]].forEach(([b, a], i) => {
+    const p = ridge(r, H * b, H * a), d = close(p);
+    svg += `<g class="m"><path class="r" d="${d}"/>`;
+    if (!i) {
+      const cut = H * (b - a * .55);
+      let jag = `M-60 0H${W + 60}V${cut}`;
+      for (let x = W + 60; x > -90; x -= 18) jag += `L${x} ${cut + (r() - .4) * H * .08}`;
+      svg += `<clipPath id="peak"><path d="${d}"/></clipPath><path class="snow" clip-path="url(#peak)" d="${jag}Z"/>`;
+    }
+    svg += '</g>';
+  });
+  let trees = close(ridge(r, H * .97, H * .06));
+  for (let x = -60; x < W + 60; x += 9 + r() * 16) {
+    const edge = Math.abs(x / W - .5) * 2;          // taller toward the sides
+    trees += pine(x, H * (.96 + r() * .03), H * (.03 + r() * .07 + edge * edge * .08));
+  }
+  $('#land').setAttribute('viewBox', `0 0 ${W} ${H}`);
+  $('#land').innerHTML = svg + `<g class="m"><path class="r" d="${trees}"/></g>`;
+  tint();
+}
+function tint() {
+  const set = CONFIG.mountains[document.body.classList.contains('dawn') ? 'dawn' : 'night'];
+  document.querySelectorAll('#land g').forEach((g, i) => g.style.setProperty('--c', set[i]));
+}
+function buildTrail() {
+  const at = (x, y) => `${x * W} ${y * H}`;
+  const d = `M${at(.46,1.02)}C${at(.85,.91)} ${at(.12,.83)} ${at(.4,.74)}S${at(.9,.66)} ${at(.57,.51)}`;
+  $('#glow').setAttribute('d', d); $('#dots').setAttribute('d', d);
+  const len = $('#dots').getTotalLength();
+  document.querySelectorAll('.mark').forEach((b, i, all) => {
+    const q = $('#dots').getPointAtLength(len * (.27 + i * .63 / Math.max(1, all.length - 1)));
+    b.style.left = q.x + 'px'; b.style.top = q.y + 'px';
+  });
+}
+
+/* ----- Canvas: stars, shooting stars, fireflies, envelope sparks ----- */
+const cv = $('#stars'), ctx = cv.getContext('2d');
+let stars = [], flies = [], shot = null, raf;
+const glow = document.createElement('canvas');
+glow.width = glow.height = 32;
+{ const g = glow.getContext('2d'), grad = g.createRadialGradient(16,16,0,16,16,16);
+  grad.addColorStop(0,'#fff3cf'); grad.addColorStop(.2,CONFIG.colors.gold); grad.addColorStop(1,'transparent');
+  g.fillStyle = grad; g.fillRect(0,0,32,32); }
+function buildSky() {
+  const dpr = Math.min(devicePixelRatio || 1, 2), k = small() ? .5 : 1;
+  cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
+  stars = Array.from({length: CONFIG.counts.stars * k}, () => ({x:R()*W, y:R()*H*.75, s:R()*1.6+.3, p:R()*7, v:.4+R()*1.8}));
+  flies = Array.from({length: CONFIG.counts.fireflies * k}, () => ({x:R()*W, y:H*(.5+R()*.5), p:R()*7, v:.15+R()*.45, s:6+R()*12}));
+}
+function draw(ms) {
+  const t = ms / 1000 * CONFIG.speed.animation;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle = CONFIG.colors.silver;
+  for (const s of stars) { ctx.globalAlpha = .55 + .45 * Math.sin(t * s.v + s.p); ctx.fillRect(s.x, s.y, s.s, s.s); }
+  for (const f of flies) {
+    ctx.globalAlpha = .4 + .6 * Math.abs(Math.sin(t * f.v * 2 + f.p));
+    ctx.drawImage(glow, f.x + Math.sin(t * f.v + f.p) * 40, f.y + Math.cos(t * f.v * 1.3 + f.p) * 25, f.s, f.s);
+  }
+  if (document.body.dataset.scene === 'envelope')
+    for (let i = 0; i < 14; i++) {
+      const a = t * .3 + i * .45, m = Math.min(W * .45, 250);
+      ctx.globalAlpha = .5 + .5 * Math.sin(t * 2 + i);
+      ctx.drawImage(glow, W/2 + Math.cos(a) * m, H/2 + Math.sin(a * 1.7) * 130, 10, 10);
+    }
+  if (!reduced && !shot && R() < CONFIG.speed.shootingStarChance) shot = {x:R()*W*.8, y:R()*H*.3, a:1};
+  if (shot) {
+    ctx.globalAlpha = shot.a; ctx.strokeStyle = '#fff'; ctx.beginPath();
+    ctx.moveTo(shot.x, shot.y); ctx.lineTo(shot.x - 70, shot.y - 30); ctx.stroke();
+    shot.x += 9; shot.y += 4; if ((shot.a -= .018) <= 0) shot = null;
+  }
+  ctx.globalAlpha = 1;
+  if (!reduced) raf = requestAnimationFrame(draw);
+}
+
+/* ----- Story ----- */
+function go(name) {
+  document.body.dataset.scene = name;
+  document.querySelectorAll('.scene').forEach(s => s.classList.toggle('on', s.id === name));
+  if (reduced) draw(0);
+}
+function setDawn(on) { document.body.classList.toggle('dawn', on); tint(); }
+function reset() {
+  timers.forEach(clearTimeout); timers = [];
+  document.querySelectorAll('dialog').forEach(d => { d.classList.remove('out'); d.close(); });
+  $('#env').classList.remove('open'); $('#open').disabled = false; setDawn(false);
+}
+function words(el, text, start, step) {
+  el.replaceChildren(...text.split(' ').flatMap((w, i) => {
+    const s = document.createElement('span'); s.className = 'w'; s.textContent = w;
+    s.style.animationDelay = start + i * step + 's'; return [s, ' '];
+  }));
+}
+function closeDialog(d, after) {
+  if (d.classList.contains('out')) return;
+  d.classList.add('out');
+  later(() => { d.close(); d.classList.remove('out'); after && after(); }, 600);
+}
+function buildStory() {
+  CONFIG.markers.forEach((msg, i) => {
+    const b = document.createElement('button');
+    b.className = 'mark'; b.setAttribute('aria-label', 'Trail memory ' + (i + 1));
+    b.onclick = () => { words($('#card p'), fill(msg), .5, .1); $('#card').showModal(); seen.add(i); b.classList.add('seen'); };
+    $('#marks').append(b);
+  });
+}
+const afterCard = () => { if (seen.size === CONFIG.markers.length) $('#next').hidden = false; };
+const afterLetter = () => { setDawn(true); go('dawn'); };
+const closeCard = () => closeDialog($('#card'), afterCard), closeLetter = () => closeDialog($('#letter'), afterLetter);
+$('#card button').onclick = closeCard;
+$('#letter button').onclick = closeLetter;
+$('#card').addEventListener('cancel', e => { e.preventDefault(); closeCard(); });
+$('#letter').addEventListener('cancel', e => { e.preventDefault(); closeLetter(); });
+$('#enter').onclick = $('#skip').onclick = () => go('journey');
+$('#next').onclick = () => go('envelope');
+$('#toLetter').onclick = () => { reset(); go('envelope'); };
+$('#replay').onclick = $('#again').onclick = () => {
+  reset(); seen.clear(); $('#next').hidden = true;
+  document.querySelectorAll('.mark').forEach(b => b.classList.remove('seen'));
+  go('intro');
+};
+$('#open').onclick = () => {
+  $('#open').disabled = true; $('#env').classList.add('open');
+  later(() => {
+    $('#letter div').replaceChildren(...CONFIG.letter.map((text, i) => {
+      const p = document.createElement('p'); words(p, fill(text), .8 + i * .9, .05); return p;
+    }));
+    $('#letter').showModal(); $('#letter').scrollTop = 0;
+  }, 2100);
+};
+
+/* ----- Music (only after a tap) ----- */
+let audio;
+$('#music').onclick = async function () {
+  if (!audio) { audio = new Audio(CONFIG.music.url); audio.loop = true; audio.volume = CONFIG.music.volume; }
+  try {
+    if (audio.paused) await audio.play(); else audio.pause();
+    this.textContent = CONFIG.text[audio.paused ? 'musicOff' : 'musicOn'];
+    this.setAttribute('aria-pressed', !audio.paused);
+  } catch { this.textContent = CONFIG.text.noMusic; audio = null; }
+};
+
+/* ----- Parallax: mouse, wheel and touch drag ----- */
+let mx = 0, scroll = 0, touchY = 0;
+function parallax() {
+  if (reduced) return;
+  document.querySelectorAll('#land g').forEach((g, i) => {
+    const d = (i + 1) * CONFIG.speed.parallax;
+    g.style.transform = `translate(${mx * d * 9}px,${scroll * d * 7}px)`;
+  });
+}
+const shift = v => { scroll = Math.max(-1, Math.min(0, scroll + v)); parallax(); };
+addEventListener('pointermove', e => { mx = .5 - e.clientX / W; parallax(); });
+addEventListener('wheel', e => shift(-e.deltaY / 600), {passive:true});
+addEventListener('touchstart', e => touchY = e.touches[0].clientY, {passive:true});
+addEventListener('touchmove', e => { const y = e.touches[0].clientY; shift((y - touchY) / 300); touchY = y; }, {passive:true});
+
+function build() {
+  W = innerWidth; H = innerHeight;
+  cancelAnimationFrame(raf);
+  buildLand(); buildTrail(); buildSky(); draw(0); parallax();
+}
+let resizeTimer;
+addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(build, 200); });
+setup(); buildStory(); build();
+</script>
+</body>
+</html>
